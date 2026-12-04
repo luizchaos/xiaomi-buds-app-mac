@@ -5,7 +5,7 @@ import AppKit
 
 /// Developer tool: `RedmiBuds --ui-snapshot <dir> [--appearance light|dark]` opens the menu bar
 /// popover, expands and collapses "More settings", closes and reopens it, and saves a PNG of
-/// the popover plus its size after each step. It renders the app's own window, so no
+/// the popover plus its size after each step, then shows the case-open battery card. It renders the app's own window, so no
 /// screen-recording permission is needed. The README screenshots come from this.
 @MainActor
 enum UISnapshot {
@@ -17,7 +17,7 @@ enum UISnapshot {
         return URL(fileURLWithPath: args[i + 1], isDirectory: true)
     }
 
-    static func run(_ item: StatusItemController, into dir: URL) {
+    static func run(_ item: StatusItemController, casePopup: CasePopupController, into dir: URL) {
         setvbuf(stdout, nil, _IONBF, 0)
         let args = CommandLine.arguments
         if let i = args.firstIndex(of: "--appearance"), i + 1 < args.count {
@@ -48,14 +48,23 @@ enum UISnapshot {
             try? await Task.sleep(for: .seconds(1))
             capture(item, "4-reopened", dir)
 
+            item.close()
+            casePopup.show()
+            try? await Task.sleep(for: .seconds(1))
+            capture(casePopup.panelWindow, "5-case-popup", dir, cornerRadius: CasePopupView.cornerRadius)
+
             print("ui-snapshot: done")
             exit(0)
         }
     }
 
     private static func capture(_ item: StatusItemController, _ name: String, _ dir: URL) {
-        guard let window = item.popoverWindow, let view = window.contentView else {
-            return print("\(name): popover not shown")
+        capture(item.popoverWindow, name, dir, cornerRadius: 12)
+    }
+
+    private static func capture(_ window: NSWindow?, _ name: String, _ dir: URL, cornerRadius: CGFloat) {
+        guard let window, window.isVisible, let view = window.contentView else {
+            return print("\(name): window not shown")
         }
         print("\(name): window \(Int(window.frame.width))×\(Int(window.frame.height)) top=\(Int(window.frame.maxY))")
         guard let content = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
@@ -73,7 +82,7 @@ enum UISnapshot {
         NSGraphicsContext.current = context
         (view.effectiveAppearance).performAsCurrentDrawingAppearance {
             let scale = size.width / view.bounds.width
-            NSBezierPath(roundedRect: NSRect(origin: .zero, size: size), xRadius: 12 * scale, yRadius: 12 * scale).addClip()
+            NSBezierPath(roundedRect: NSRect(origin: .zero, size: size), xRadius: cornerRadius * scale, yRadius: cornerRadius * scale).addClip()
             NSColor.windowBackgroundColor.setFill()
             NSRect(origin: .zero, size: size).fill()
             content.draw(in: NSRect(origin: .zero, size: size), from: .zero, operation: .sourceOver,

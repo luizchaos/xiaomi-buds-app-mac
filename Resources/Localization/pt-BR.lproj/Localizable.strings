@@ -56,7 +56,11 @@
 "settings.autoAnswer" = "Atender chamadas automaticamente";
 "settings.find.start" = "Tocar som para encontrar";
 "settings.find.stop" = "Parar som";
+"settings.casePopup" = "Mostrar bateria ao abrir o estojo";
 
 /* Footer */
 "action.refresh" = "Atualizar";
 "action.quit" = "Sair";
+
+/* Battery card shown when the case is opened */
+"popup.close" = "Fechar";

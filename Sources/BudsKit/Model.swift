@@ -99,6 +99,8 @@ public struct BudsState: Equatable, Sendable {
     /// From the wear-status event: is each earbud in the ear / in the case.
     public var leftInEar: Bool?
     public var rightInEar: Bool?
+    public var leftInCase: Bool?
+    public var rightInCase: Bool?
 
     public var firmware: String?
 

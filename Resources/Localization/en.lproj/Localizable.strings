@@ -57,7 +57,11 @@
 "settings.autoAnswer" = "Answer calls automatically";
 "settings.find.start" = "Play sound to find earbuds";
 "settings.find.stop" = "Stop sound";
+"settings.casePopup" = "Show battery when the case opens";
 
 /* Footer */
 "action.refresh" = "Refresh";
 "action.quit" = "Quit";
+
+/* Battery card shown when the case is opened */
+"popup.close" = "Close";

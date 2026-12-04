@@ -277,6 +277,8 @@ public struct BudsSession: Sendable {
                 // Bits 3…0: left in ear, right in ear, left in case, right in case.
                 state.leftInEar = v[1] & 0x08 != 0
                 state.rightInEar = v[1] & 0x04 != 0
+                state.leftInCase = v[1] & 0x02 != 0
+                state.rightInCase = v[1] & 0x01 != 0
             case .effectStrength where v.count >= 3:
                 let mode = NoiseMode(rawValue: v[1])
                 state.noiseMode = mode
