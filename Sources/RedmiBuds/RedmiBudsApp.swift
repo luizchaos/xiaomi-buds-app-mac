@@ -9,12 +9,15 @@ import BudsKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let controller = BudsController()
     private var statusItem: StatusItemController?
+    private var casePopup: CasePopupController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        statusItem = StatusItemController(controller: controller)
+        let statusItem = StatusItemController(controller: controller)
+        self.statusItem = statusItem
+        casePopup = CasePopupController(controller: controller) { [weak statusItem] in statusItem?.show() }
         controller.start()
-        if let dir = UISnapshot.outputDirectory, let statusItem {
-            UISnapshot.run(statusItem, into: dir)
+        if let dir = UISnapshot.outputDirectory, let casePopup {
+            UISnapshot.run(statusItem, casePopup: casePopup, into: dir)
         }
     }
 

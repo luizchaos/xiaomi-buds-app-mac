@@ -56,7 +56,11 @@
 "settings.autoAnswer" = "自动接听来电";
 "settings.find.start" = "播放声音以查找耳机";
 "settings.find.stop" = "停止播放";
+"settings.casePopup" = "打开充电盒时显示电量";
 
 /* Footer */
 "action.refresh" = "刷新";
 "action.quit" = "退出";
+
+/* Battery card shown when the case is opened */
+"popup.close" = "关闭";

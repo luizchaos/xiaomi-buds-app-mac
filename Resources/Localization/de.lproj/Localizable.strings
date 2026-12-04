@@ -56,7 +56,11 @@
 "settings.autoAnswer" = "Anrufe automatisch annehmen";
 "settings.find.start" = "Ton zum Finden abspielen";
 "settings.find.stop" = "Ton stoppen";
+"settings.casePopup" = "Akku beim Öffnen des Etuis anzeigen";
 
 /* Footer */
 "action.refresh" = "Aktualisieren";
 "action.quit" = "Beenden";
+
+/* Battery card shown when the case is opened */
+"popup.close" = "Schließen";

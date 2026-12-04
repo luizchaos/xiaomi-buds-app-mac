@@ -43,6 +43,10 @@ public final class BudsController {
     /// the earbuds report it (usually with an earbud in the case); this keeps the last value.
     public private(set) var lastCaseBattery: CaseBatteryReading?
     public private(set) var log: [String] = []
+    /// Bumped each time a matching pair's Bluetooth link comes up while the app runs, which
+    /// is what opening the case does. A link that was already up when the app started
+    /// doesn't count, so launching the app never looks like the case being opened.
+    public private(set) var linkUpCount = 0
 
     /// Called for every log line (used by the CLI to echo to the terminal).
     @ObservationIgnored public var onLog: ((String) -> Void)?
@@ -67,6 +71,9 @@ public final class BudsController {
     @ObservationIgnored private var handshakeTimeout: Task<Void, Never>?
     @ObservationIgnored private var refreshTimer: Task<Void, Never>?
     @ObservationIgnored private var retryTask: Task<Void, Never>?
+    /// Addresses already connected when `start()` ran. IOBluetooth may replay their connect
+    /// notification on registration; that replay isn't a new link.
+    @ObservationIgnored private var linksUpAtStart: Set<String> = []
 
     private let logger = Logger(subsystem: "dev.local.RedmiBuds", category: "bluetooth")
 
@@ -79,6 +86,12 @@ public final class BudsController {
 
     public func start() {
         guard connectNotification == nil else { return }
+        linksUpAtStart = Set(matchingPairedDevices().filter { $0.isConnected() }.compactMap(\.addressString))
+        Task { [weak self] in
+            // A replay arrives right after registering; later notifications are real links.
+            try? await Task.sleep(for: .seconds(3))
+            self?.linksUpAtStart.removeAll()
+        }
         connectNotification = IOBluetoothDevice.register(
             forConnectNotifications: bridge, selector: #selector(DelegateBridge.deviceConnected(_:device:)))
         connect()
@@ -119,9 +132,13 @@ public final class BudsController {
     }
 
     private func findDevice() -> IOBluetoothDevice? {
-        let paired = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice]) ?? []
-        let matches = paired.filter { $0.name?.localizedCaseInsensitiveContains(namePattern) == true }
+        let matches = matchingPairedDevices()
         return matches.first(where: { $0.isConnected() }) ?? matches.first
+    }
+
+    private func matchingPairedDevices() -> [IOBluetoothDevice] {
+        let paired = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice]) ?? []
+        return paired.filter { $0.name?.localizedCaseInsensitiveContains(namePattern) == true }
     }
 
     private func openChannel() {
@@ -195,7 +212,12 @@ public final class BudsController {
 
     fileprivate func deviceConnected(_ device: IOBluetoothDevice) {
         guard device.name?.localizedCaseInsensitiveContains(namePattern) == true else { return }
-        log("\(device.name ?? "Device") connected")
+        if let address = device.addressString, linksUpAtStart.remove(address) != nil {
+            log("\(device.name ?? "Device") was already connected")
+        } else {
+            log("\(device.name ?? "Device") connected")
+            linkUpCount += 1
+        }
         // Give the audio profiles a moment before opening our channel.
         retryTask?.cancel()
         retryTask = Task { [weak self] in

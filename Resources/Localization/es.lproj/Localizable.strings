@@ -56,7 +56,11 @@
 "settings.autoAnswer" = "Contestar llamadas automáticamente";
 "settings.find.start" = "Reproducir sonido para encontrarlos";
 "settings.find.stop" = "Detener sonido";
+"settings.casePopup" = "Mostrar batería al abrir el estuche";
 
 /* Footer */
 "action.refresh" = "Actualizar";
 "action.quit" = "Salir";
+
+/* Battery card shown when the case is opened */
+"popup.close" = "Cerrar";

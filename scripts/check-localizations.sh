@@ -22,7 +22,7 @@ for base in en.lproj/*.strings; do
   done
 done
 # Every key referenced in Swift code must exist in the base language.
-code_keys=$(grep -rhoE '"(connection|message|error|battery|noise|settings|action)\.[A-Za-z.]+"' ../../Sources | tr -d '"' | sort -u)
+code_keys=$(grep -rhoE '"(connection|message|error|battery|noise|settings|action|popup)\.[A-Za-z.]+"' ../../Sources | tr -d '"' | sort -u)
 missing=$(comm -23 <(echo "$code_keys") <(keys en.lproj/Localizable.strings))
 if [[ -n $missing ]]; then
   echo "keys used in code but missing from en.lproj/Localizable.strings:"

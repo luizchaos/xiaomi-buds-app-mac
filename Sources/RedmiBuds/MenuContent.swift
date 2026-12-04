@@ -8,6 +8,7 @@ struct MenuContent: View {
     @Bindable var controller: BudsController
     @State private var showMore = false
     @State private var finding = false
+    @AppStorage(CasePopupController.enabledKey) private var showCasePopup = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -138,6 +139,10 @@ struct MenuContent: View {
             toggle("settings.adaptiveSound", s.adaptiveSound, controller.setAdaptiveSound)
             toggle("settings.dualConnection", s.dualConnection, controller.setDualConnection)
             toggle("settings.autoAnswer", s.autoAnswer, controller.setAutoAnswer)
+            // An app preference rather than an earbud setting, so it's always available.
+            Toggle("settings.casePopup", isOn: $showCasePopup)
+                .toggleStyle(.switch)
+                .controlSize(.small)
 
             Button(finding ? "settings.find.stop" : "settings.find.start") {
                 finding ? controller.stopFind() : controller.startFind()

@@ -56,7 +56,11 @@
 "settings.autoAnswer" = "Répondre automatiquement aux appels";
 "settings.find.start" = "Émettre un son pour les retrouver";
 "settings.find.stop" = "Arrêter le son";
+"settings.casePopup" = "Afficher la batterie à l’ouverture du boîtier";
 
 /* Footer */
 "action.refresh" = "Actualiser";
 "action.quit" = "Quitter";
+
+/* Battery card shown when the case is opened */
+"popup.close" = "Fermer";

@@ -56,7 +56,11 @@
 "settings.autoAnswer" = "着信に自動応答";
 "settings.find.start" = "音を鳴らして探す";
 "settings.find.stop" = "音を止める";
+"settings.casePopup" = "ケースを開けたらバッテリーを表示";
 
 /* Footer */
 "action.refresh" = "更新";
 "action.quit" = "終了";
+
+/* Battery card shown when the case is opened */
+"popup.close" = "閉じる";
